@@ -15,6 +15,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/StatusBadge'
 import { PageHeader, Panel, FieldRow, NoAccess } from '@/components/admin/ui'
 import CopyButton from '@/components/admin/CopyButton'
+import ReceiptDownload from '@/components/ReceiptDownload'
 import {
   formatCurrency,
   formatOrderDate,
@@ -123,7 +124,13 @@ export default async function AdminOrderDetailPage({ params }) {
           <Panel title="Fulfilment" description="What the customer sees on their order page">
             <OrderActions
               key={order.order_status}
-              order={order}
+              order={{
+                id: order.id,
+                order_status: order.order_status,
+                payment_status: order.payment_status,
+                payment_method: order.payment_method,
+                tracking_number: order.tracking_number,
+              }}
               canUpdate={can(access, 'orders.update')}
               canCancel={can(access, 'orders.cancel')}
             />
@@ -148,6 +155,15 @@ export default async function AdminOrderDetailPage({ params }) {
                 label="Last updated"
                 value={formatOrderDate(order.updated_at, { withTime: true })}
               />
+              {order.receipt && (
+                <div>
+                  <ReceiptDownload
+                    href={`/api/admin/orders/${order.id}/receipt`}
+                    orderNumber={order.order_number}
+                    className="text-slate-700 hover:text-slate-900"
+                  />
+                </div>
+              )}
               {order.razorpay_payment_id && (
                 <a
                   href={`https://dashboard.razorpay.com/app/payments/${encodeURIComponent(order.razorpay_payment_id)}`}

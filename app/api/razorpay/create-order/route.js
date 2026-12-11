@@ -27,7 +27,7 @@ export async function POST(request) {
 
   const { data: address, error: addressError } = await admin
     .from('addresses')
-    .select('id')
+    .select('id, full_name, address_line1, address_line2, city, state, pincode')
     .eq('id', addressId)
     .eq('user_id', user.id)
     .single()
@@ -35,6 +35,8 @@ export async function POST(request) {
   if (addressError || !address) {
     return NextResponse.json({ error: 'Address not found' }, { status: 400 })
   }
+
+  const { id: verifiedAddressId, ...receiptDeliveryAddress } = address
 
   const productIds = [...new Set(items.map((item) => item.id))]
   const { data: products, error: productsError } = await admin
@@ -81,7 +83,8 @@ export async function POST(request) {
       {
         order_number: orderNumber,
         user_id: user.id,
-        address_id: addressId,
+        address_id: verifiedAddressId,
+        receipt_delivery_address: receiptDeliveryAddress,
         subtotal,
         shipping_fee: shippingFee,
         total_amount: totalAmount,

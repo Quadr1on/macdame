@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import ReceiptDownload from '@/components/ReceiptDownload'
 import { Button } from '@/components/ui/button'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/StatusBadge'
 import { Package, ChevronRight, MapPin } from 'lucide-react'
@@ -99,50 +100,60 @@ export default function OrdersPage() {
                 const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
 
                 return (
-                  <Link
-                    key={order.id}
-                    href={`/account/orders/${order.order_number}`}
-                    className="block bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow group"
-                  >
-                    <div className="flex items-start justify-between gap-4 flex-wrap">
-                      <div className="min-w-0">
-                        <p className="font-semibold text-gray-900">{order.order_number}</p>
+                  <article key={order.id} className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                    <Link
+                      href={`/account/orders/${order.order_number}`}
+                      className="block rounded-xl p-5 group"
+                    >
+                      <div className="flex items-start justify-between gap-4 flex-wrap">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-gray-900">{order.order_number}</p>
+                          <p className="text-sm text-gray-500">
+                            Placed {formatOrderDate(order.created_at)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <OrderStatusBadge status={order.order_status} />
+                          <PaymentStatusBadge status={order.payment_status} />
+                        </div>
+                      </div>
+
+                      <ul className="mt-4 space-y-1 border-t border-gray-100 pt-4">
+                        {items.slice(0, 3).map((item) => (
+                          <li key={item.id} className="text-sm text-gray-600 truncate">
+                            {item.quantity} × {item.product_name}
+                          </li>
+                        ))}
+                        {items.length > 3 && (
+                          <li className="text-sm text-gray-400">
+                            + {items.length - 3} more item{items.length - 3 > 1 ? 's' : ''}
+                          </li>
+                        )}
+                      </ul>
+
+                      <div className="mt-4 flex items-center justify-between gap-4">
                         <p className="text-sm text-gray-500">
-                          Placed {formatOrderDate(order.created_at)}
+                          {itemCount} item{itemCount === 1 ? '' : 's'} ·{' '}
+                          <span className="font-semibold text-gray-900">
+                            {formatCurrency(order.total_amount)}
+                          </span>
                         </p>
-                      </div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <OrderStatusBadge status={order.order_status} />
-                        <PaymentStatusBadge status={order.payment_status} />
-                      </div>
-                    </div>
-
-                    <ul className="mt-4 space-y-1 border-t border-gray-100 pt-4">
-                      {items.slice(0, 3).map((item) => (
-                        <li key={item.id} className="text-sm text-gray-600 truncate">
-                          {item.quantity} × {item.product_name}
-                        </li>
-                      ))}
-                      {items.length > 3 && (
-                        <li className="text-sm text-gray-400">
-                          + {items.length - 3} more item{items.length - 3 > 1 ? 's' : ''}
-                        </li>
-                      )}
-                    </ul>
-
-                    <div className="mt-4 flex items-center justify-between gap-4">
-                      <p className="text-sm text-gray-500">
-                        {itemCount} item{itemCount === 1 ? '' : 's'} ·{' '}
-                        <span className="font-semibold text-gray-900">
-                          {formatCurrency(order.total_amount)}
+                        <span className="inline-flex items-center gap-1 text-sm font-medium text-[var(--color-primary)]">
+                          View details
+                          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                         </span>
-                      </p>
-                      <span className="inline-flex items-center gap-1 text-sm font-medium text-[var(--color-primary)]">
-                        View details
-                        <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </div>
-                  </Link>
+                      </div>
+                    </Link>
+                    {order.receipt && (
+                      <div className="mx-5 border-t border-gray-100">
+                        <ReceiptDownload
+                          href={`/api/account/orders/${encodeURIComponent(order.order_number)}/receipt`}
+                          orderNumber={order.order_number}
+                          className="text-[var(--color-primary)]"
+                        />
+                      </div>
+                    )}
+                  </article>
                 )
               })}
             </div>

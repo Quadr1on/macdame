@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import ReceiptDownload from '@/components/ReceiptDownload'
 import { Button } from '@/components/ui/button'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/StatusBadge'
 import { ArrowLeft, Check, Package, Truck, XCircle } from 'lucide-react'
@@ -317,6 +318,13 @@ export default function OrderDetailPage() {
                       <Row label="Total" value={formatCurrency(order.total_amount)} strong />
                     </div>
                   </div>
+                  {order.receipt && (
+                    <ReceiptDownload
+                      href={`/api/account/orders/${encodeURIComponent(order.order_number)}/receipt`}
+                      orderNumber={order.order_number}
+                      className="mt-2 text-[var(--color-primary)]"
+                    />
+                  )}
                 </div>
               </div>
             </div>
